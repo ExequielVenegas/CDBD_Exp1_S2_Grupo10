@@ -1,0 +1,4489 @@
+cells:
+  - kind: 1
+    value: "Inicio:\r
+
+      -- Creacion de usuario (comentada)\r
+
+      -- Crear tablas y poblar con datos.\r
+
+      \r\n"
+    languageId: markdown
+  - kind: 2
+    value: "/* Creación de usuario si estás trabajando con BD Oracle XE */\r
+
+      \r
+
+      /*ALTER SESSION SET \"_Oracle_Script\"=TRUE;\r
+
+      \r
+
+      CREATE USER PRY2205_S2 \r
+
+      IDENTIFIED BY \"PRY2205.semana_2\" \r
+
+      DEFAULT TABLESPACE USERS\r
+
+      TEMPORARY TABLESPACE TEMP\r
+
+      QUOTA UNLIMITED ON USERS;\r
+
+      \r
+
+      GRANT CREATE SESSION TO PRY2205_S2;\r
+
+      \r
+
+      GRANT RESOURCE TO PRY2205_S2;\r
+
+      \r
+
+      ALTER USER PRY2205_S2 DEFAULT ROLE RESOURCE;\r
+
+      \r
+
+      */\r
+
+      \r
+
+      /* ---- DEFINIR FORMATO FECHA DD/MM/YYYY ---- */\r
+
+      ALTER SESSION SET NLS_DATE_FORMAT='DD/MM/YYYY';\r
+
+      \r
+
+      \r
+
+      /* ---- BORRADO DE OBJETOS ---- */\r
+
+      \r
+
+      DROP TABLE detalle_factura CASCADE CONSTRAINTS;\r
+
+      DROP TABLE factura CASCADE CONSTRAINTS;\r
+
+      DROP TABLE detalle_boleta CASCADE CONSTRAINTS;\r
+
+      DROP TABLE boleta CASCADE CONSTRAINTS;\r
+
+      DROP TABLE producto CASCADE CONSTRAINTS;\r
+
+      DROP TABLE unidad_medida CASCADE CONSTRAINTS;\r
+
+      DROP TABLE pais CASCADE CONSTRAINTS;\r
+
+      DROP TABLE cliente CASCADE CONSTRAINTS;\r
+
+      DROP TABLE vendedor CASCADE CONSTRAINTS;\r
+
+      DROP TABLE forma_pago CASCADE CONSTRAINTS;\r
+
+      DROP TABLE banco CASCADE CONSTRAINTS;\r
+
+      DROP TABLE comuna CASCADE CONSTRAINTS;\r
+
+      DROP TABLE ciudad CASCADE CONSTRAINTS;\r
+
+      DROP TABLE tramo_antiguedad CASCADE CONSTRAINTS;\r
+
+      DROP TABLE tramo_escolaridad CASCADE CONSTRAINTS;\r
+
+      DROP TABLE remun_mensual_vendedor CASCADE CONSTRAINTS;\r
+
+      DROP TABLE escolaridad CASCADE CONSTRAINTS;\r
+
+      \r
+
+      \r
+
+      /* ---- CREACIÓN DE OBJETOS ---- */\r
+
+      \r
+
+      CREATE TABLE remun_mensual_vendedor (\r
+
+      \  rutvendedor       VARCHAR2(10),\r
+
+      \  nomvendedor       VARCHAR2(30),\r
+
+      \  fecha_remun       NUMBER(6),\r
+
+      \  sueldo_base       NUMBER(8),\r
+
+      \  colacion          NUMBER(8),\r
+
+      \  movilizacion      NUMBER(8),\r
+
+      \  prevision         NUMBER(8),\r
+
+      \  salud             NUMBER(8),\r
+
+      \  comision_normal   NUMBER(8),\r
+
+      \  comsion_por_venta NUMBER(8),\r
+
+      \  total_bonos       NUMBER(8),\r
+
+      \  total_haberes     NUMBER(8),\r
+
+      \  total_desctos     NUMBER(8),\r
+
+      \  total_pagar       NUMBER(8)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE remun_mensual_vendedor ADD CONSTRAINT
+      pk_remun_mensual_vendedor PRIMARY KEY ( rutvendedor,\r
+
+      \                                                                                          \
+      fecha_remun );\r
+
+      \r
+
+      CREATE TABLE tramo_antiguedad (\r
+
+      \  sec_annos_contratado NUMBER(2),\r
+
+      \  fec_ini_vig          DATE,\r
+
+      \  fec_ter_vig          DATE,\r
+
+      \  annos_cont_inf       NUMBER(2),\r
+
+      \  annos_cont_sup       NUMBER(2),\r
+
+      \  porcentaje           NUMBER(2)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE tramo_antiguedad ADD CONSTRAINT pk_tramo_antiguedad PRIMARY
+      KEY ( sec_annos_contratado,\r
+
+      \                                                                              \
+      fec_ini_vig );\r
+
+      \r
+
+      CREATE TABLE escolaridad (\r
+
+      \  id_escolaridad    NUMBER(2),\r
+
+      \  sigla_escolaridad VARCHAR2(5),\r
+
+      \  desc_escolaridad  VARCHAR2(50)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE escolaridad ADD CONSTRAINT pk_escolaridad PRIMARY KEY (
+      id_escolaridad );\r
+
+      \r
+
+      CREATE TABLE tramo_escolaridad (\r
+
+      \  id_escolaridad        NUMBER(2),\r
+
+      \  fecha_vigencia        NUMBER(4),\r
+
+      \  porc_asig_escolaridad NUMBER(2)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE tramo_escolaridad ADD CONSTRAINT pk_tramo_escolaridad PRIMARY
+      KEY ( id_escolaridad,\r
+
+      \                                                                                \
+      fecha_vigencia );\r
+
+      \r
+
+      CREATE TABLE ciudad (\r
+
+      \  codciudad   NUMBER(2),\r
+
+      \  descripcion VARCHAR2(30)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE ciudad ADD CONSTRAINT pk_cod_ciudad PRIMARY KEY ( codciudad
+      );\r
+
+      \r
+
+      CREATE TABLE comuna (\r
+
+      \  codcomuna   NUMBER(2),\r
+
+      \  descripcion VARCHAR2(30),\r
+
+      \  codciudad   NUMBER(2)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE comuna ADD CONSTRAINT pk_cod_comuna PRIMARY KEY ( codcomuna
+      );\r
+
+      \r
+
+      CREATE TABLE cliente (\r
+
+      \  rutcliente VARCHAR2(10),\r
+
+      \  nombre     VARCHAR2(30),\r
+
+      \  direccion  VARCHAR2(30),\r
+
+      \  codcomuna  NUMBER(2),\r
+
+      \  telefono   NUMBER(10),\r
+
+      \  estado     VARCHAR2(1),\r
+
+      \  mail       VARCHAR2(50),\r
+
+      \  credito    NUMBER(7),\r
+
+      \  saldo      NUMBER(7)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE cliente ADD CONSTRAINT pk_rut_cliente PRIMARY KEY ( rutcliente
+      );\r
+
+      \r
+
+      ALTER TABLE cliente\r
+
+      \  ADD CONSTRAINT estado_cliente_ck CHECK ( estado IN ( 'A', 'B' ) );\r
+
+      \r
+
+      CREATE TABLE vendedor (\r
+
+      \  rutvendedor    VARCHAR2(10),\r
+
+      \  id             NUMBER(2),\r
+
+      \  nombre         VARCHAR2(30),\r
+
+      \  direccion      VARCHAR2(30),\r
+
+      \  codcomuna      NUMBER(2),\r
+
+      \  telefono       NUMBER(10),\r
+
+      \  mail           VARCHAR2(50),\r
+
+      \  sueldo_base    NUMBER(8),\r
+
+      \  comision       NUMBER(2, 2),\r
+
+      \  fecha_contrato DATE,\r
+
+      \  id_escolaridad NUMBER(2)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE vendedor ADD CONSTRAINT pk_rut_vendedor PRIMARY KEY (
+      rutvendedor );\r
+
+      \r
+
+      CREATE TABLE unidad_medida (\r
+
+      \  codunidad   VARCHAR2(2),\r
+
+      \  descripcion VARCHAR2(30)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE unidad_medida ADD CONSTRAINT pk_cod_unidad PRIMARY KEY (
+      codunidad );\r
+
+      \r
+
+      CREATE TABLE pais (\r
+
+      \  codpais NUMBER(2),\r
+
+      \  nompais VARCHAR2(30)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE pais ADD CONSTRAINT pk_pais PRIMARY KEY ( codpais );\r
+
+      \r
+
+      CREATE TABLE producto (\r
+
+      \  codproducto      NUMBER(3),\r
+
+      \  descripcion      VARCHAR2(40),\r
+
+      \  codunidad        VARCHAR2(2),\r
+
+      \  codcategoria     VARCHAR2(1),\r
+
+      \  vunitario        NUMBER(8),\r
+
+      \  valorcomprapeso  NUMBER(8),\r
+
+      \  valorcompradolar NUMBER(8, 2),\r
+
+      \  totalstock       NUMBER(5),\r
+
+      \  stkseguridad     NUMBER(5),\r
+
+      \  procedencia      VARCHAR2(1),\r
+
+      \  codpais          NUMBER(2),\r
+
+      \  codproducto_rel  NUMBER(3)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE producto ADD CONSTRAINT pk_cod_prod PRIMARY KEY ( codproducto
+      );\r
+
+      \r
+
+      CREATE TABLE forma_pago (\r
+
+      \  codpago     NUMBER(2),\r
+
+      \  descripcion VARCHAR2(30)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE forma_pago ADD CONSTRAINT pk_codpago PRIMARY KEY ( codpago
+      );\r
+
+      \r
+
+      CREATE TABLE banco (\r
+
+      \  codbanco    NUMBER(2),\r
+
+      \  descripcion VARCHAR2(30)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE banco ADD CONSTRAINT pk_codbanco PRIMARY KEY ( codbanco );\r
+
+      \r
+
+      CREATE TABLE factura (\r
+
+      \  numfactura     NUMBER(7),\r
+
+      \  rutcliente     VARCHAR2(10),\r
+
+      \  rutvendedor    VARCHAR2(10),\r
+
+      \  fecha          DATE,\r
+
+      \  f_vencimiento  DATE,\r
+
+      \  neto           NUMBER(7),\r
+
+      \  iva            NUMBER(7),\r
+
+      \  total          NUMBER(7),\r
+
+      \  codbanco       NUMBER(2),\r
+
+      \  codpago        NUMBER(2),\r
+
+      \  num_docto_pago VARCHAR2(30),\r
+
+      \  estado         VARCHAR2(2)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE factura ADD CONSTRAINT pk_numfactur PRIMARY KEY ( numfactura
+      );\r
+
+      \r
+
+      CREATE TABLE detalle_factura (\r
+
+      \  numfactura   NUMBER(7),\r
+
+      \  codproducto  NUMBER(3),\r
+
+      \  vunitario    NUMBER(8),\r
+
+      \  codpromocion NUMBER(4),\r
+
+      \  descri_prom  VARCHAR2(60),\r
+
+      \  descuento    NUMBER(8),\r
+
+      \  cantidad     NUMBER(5),\r
+
+      \  totallinea   NUMBER(8)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE detalle_factura ADD CONSTRAINT pk_det_fact PRIMARY KEY (
+      numfactura,\r
+
+      \                                                                     cod\
+      producto );\r
+
+      \r
+
+      CREATE TABLE boleta (\r
+
+      \  numboleta      NUMBER(7),\r
+
+      \  rutcliente     VARCHAR2(10),\r
+
+      \  rutvendedor    VARCHAR2(10),\r
+
+      \  fecha          DATE,\r
+
+      \  total          NUMBER(7),\r
+
+      \  codpago        NUMBER(2),\r
+
+      \  codbanco       NUMBER(2),\r
+
+      \  num_docto_pago VARCHAR2(30),\r
+
+      \  estado         VARCHAR2(2)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE boleta ADD CONSTRAINT pk_numboleta PRIMARY KEY ( numboleta
+      );\r
+
+      \r
+
+      CREATE TABLE detalle_boleta (\r
+
+      \  numboleta    NUMBER(7),\r
+
+      \  codproducto  NUMBER(3),\r
+
+      \  vunitario    NUMBER(8),\r
+
+      \  codpromocion NUMBER(4),\r
+
+      \  descri_prom  VARCHAR2(60),\r
+
+      \  descuento    NUMBER(8),\r
+
+      \  cantidad     NUMBER(5),\r
+
+      \  totallinea   NUMBER(8)\r
+
+      );\r
+
+      \r
+
+      ALTER TABLE detalle_boleta ADD CONSTRAINT pk_det_boleta PRIMARY KEY (
+      numboleta,\r
+
+      \                                                                      co\
+      dproducto );\r
+
+      \r
+
+      ALTER TABLE detalle_boleta\r
+
+      \  ADD CONSTRAINT det_bol_codproducto_fk FOREIGN KEY ( codproducto )\r
+
+      \    REFERENCES producto ( codproducto );\r
+
+      \r
+
+      ALTER TABLE detalle_boleta\r
+
+      \  ADD CONSTRAINT det_bol_num_boleta_fk FOREIGN KEY ( numboleta )\r
+
+      \    REFERENCES boleta ( numboleta );\r
+
+      \r
+
+      ALTER TABLE detalle_factura\r
+
+      \  ADD CONSTRAINT cod_prod_fk FOREIGN KEY ( codproducto )\r
+
+      \    REFERENCES producto ( codproducto );\r
+
+      \r
+
+      ALTER TABLE detalle_factura\r
+
+      \  ADD CONSTRAINT num_fact_fk FOREIGN KEY ( numfactura )\r
+
+      \    REFERENCES factura ( numfactura );\r
+
+      \r
+
+      ALTER TABLE factura\r
+
+      \  ADD CONSTRAINT rutcliente_fk FOREIGN KEY ( rutcliente )\r
+
+      \    REFERENCES cliente ( rutcliente );\r
+
+      \r
+
+      ALTER TABLE factura\r
+
+      \  ADD CONSTRAINT rutvendedor_fk FOREIGN KEY ( rutvendedor )\r
+
+      \    REFERENCES vendedor ( rutvendedor );\r
+
+      \r
+
+      ALTER TABLE factura\r
+
+      \  ADD CONSTRAINT codpago_fk FOREIGN KEY ( codpago )\r
+
+      \    REFERENCES forma_pago ( codpago );\r
+
+      \r
+
+      ALTER TABLE factura\r
+
+      \  ADD CONSTRAINT codbanco_fk FOREIGN KEY ( codbanco )\r
+
+      \    REFERENCES banco ( codbanco );\r
+
+      \r
+
+      ALTER TABLE factura\r
+
+      \  ADD CONSTRAINT estado_factura_ck CHECK ( estado IN ( 'EM', 'PA', 'NC' )
+      );\r
+
+      \r
+
+      ALTER TABLE producto\r
+
+      \  ADD CONSTRAINT cod_unidad_fk FOREIGN KEY ( codunidad )\r
+
+      \    REFERENCES unidad_medida ( codunidad );\r
+
+      \r
+
+      ALTER TABLE producto\r
+
+      \  ADD CONSTRAINT cod_pais_fk FOREIGN KEY ( codpais )\r
+
+      \    REFERENCES pais ( codpais );\r
+
+      \r
+
+      ALTER TABLE producto\r
+
+      \  ADD CONSTRAINT codproducto_rel_fk FOREIGN KEY ( codproducto_rel )\r
+
+      \    REFERENCES producto ( codproducto );\r
+
+      \r
+
+      ALTER TABLE vendedor\r
+
+      \  ADD CONSTRAINT vendedor_cod_comuna_fk FOREIGN KEY ( codcomuna )\r
+
+      \    REFERENCES comuna ( codcomuna );\r
+
+      \r
+
+      ALTER TABLE comuna\r
+
+      \  ADD CONSTRAINT cod_ciudad_fk FOREIGN KEY ( codciudad )\r
+
+      \    REFERENCES ciudad ( codciudad );\r
+
+      \r
+
+      ALTER TABLE cliente\r
+
+      \  ADD CONSTRAINT cod_comuna_fk FOREIGN KEY ( codcomuna )\r
+
+      \    REFERENCES comuna ( codcomuna );\r
+
+      \r
+
+      ALTER TABLE boleta\r
+
+      \  ADD CONSTRAINT bol_rutcliente_fk FOREIGN KEY ( rutcliente )\r
+
+      \    REFERENCES cliente ( rutcliente );\r
+
+      \r
+
+      ALTER TABLE boleta\r
+
+      \  ADD CONSTRAINT bol_rutvendedor_fk FOREIGN KEY ( rutvendedor )\r
+
+      \    REFERENCES vendedor ( rutvendedor );\r
+
+      \r
+
+      ALTER TABLE boleta\r
+
+      \  ADD CONSTRAINT bol_codpago_fk FOREIGN KEY ( codpago )\r
+
+      \    REFERENCES forma_pago ( codpago );\r
+
+      \r
+
+      ALTER TABLE boleta\r
+
+      \  ADD CONSTRAINT bol_codbanco_fk FOREIGN KEY ( codbanco )\r
+
+      \    REFERENCES banco ( codbanco );\r
+
+      \r
+
+      ALTER TABLE boleta\r
+
+      \  ADD CONSTRAINT bol_estado_boleta_ck CHECK ( estado IN ( 'EM', 'PA',
+      'NC' ) );\r
+
+      \r
+
+      ALTER TABLE remun_mensual_vendedor\r
+
+      \  ADD CONSTRAINT fk_remun_mensual_vendedor FOREIGN KEY ( rutvendedor )\r
+
+      \    REFERENCES vendedor ( rutvendedor );\r
+
+      \r
+
+      ALTER TABLE tramo_escolaridad\r
+
+      \  ADD CONSTRAINT fk_tramo_escolaridad FOREIGN KEY ( id_escolaridad )\r
+
+      \    REFERENCES escolaridad ( id_escolaridad );\r
+
+      \r
+
+      ALTER TABLE vendedor\r
+
+      \  ADD CONSTRAINT fk_esc_vendedor FOREIGN KEY ( id_escolaridad )\r
+
+      \    REFERENCES escolaridad ( id_escolaridad );\r
+
+      \r
+
+      \r
+
+      \r
+
+      /* ---- POBLAMIENTO ---- */\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  1,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  1,\r
+
+      \  9,\r
+
+      \  4\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  2,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  10,\r
+
+      \  12,\r
+
+      \  6\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  3,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  13,\r
+
+      \  16,\r
+
+      \  7\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  4,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  16,\r
+
+      \  30,\r
+
+      \  10\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  1,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  1,\r
+
+      \  9,\r
+
+      \  5\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  2,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  10,\r
+
+      \  12,\r
+
+      \  7\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  3,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  13,\r
+
+      \  16,\r
+
+      \  8\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_antiguedad VALUES (\r
+
+      \  4,\r
+
+      \  TO_DATE('01/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  TO_DATE('31/12/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  16,\r
+
+      \  30,\r
+
+      \  11\r
+
+      );\r
+
+      \r
+
+      INSERT INTO escolaridad VALUES (\r
+
+      \  10,\r
+
+      \  'BA',\r
+
+      \  'BASICA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO escolaridad VALUES (\r
+
+      \  20,\r
+
+      \  'MCH',\r
+
+      \  'MEDIA CIENTIFICA HUMANISTA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO escolaridad VALUES (\r
+
+      \  30,\r
+
+      \  'MTP',\r
+
+      \  'MEDIA TECNICO PROFESIONAL'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO escolaridad VALUES (\r
+
+      \  40,\r
+
+      \  'SCFT',\r
+
+      \  'SUPERIOR CENTRO DE FORMACION TECNICA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO escolaridad VALUES (\r
+
+      \  50,\r
+
+      \  'SIP',\r
+
+      \  'SUPERIOR INSTITUTO PROFESIONAL'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO escolaridad VALUES (\r
+
+      \  60,\r
+
+      \  'SU',\r
+
+      \  'SUPERIOR UNIVERSIDAD'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  10,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-2,\r
+
+      \  1\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  20,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-2,\r
+
+      \  2\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  30,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-2,\r
+
+      \  3\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  40,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-2,\r
+
+      \  4\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  50,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-2,\r
+
+      \  5\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  60,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-2,\r
+
+      \  6\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  10,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-1,\r
+
+      \  4\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  20,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-1,\r
+
+      \  5\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  30,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-1,\r
+
+      \  6\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  40,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-1,\r
+
+      \  7\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  50,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-1,\r
+
+      \  8\r
+
+      );\r
+
+      \r
+
+      INSERT INTO tramo_escolaridad VALUES (\r
+
+      \  60,\r
+
+      \  EXTRACT(YEAR FROM SYSDATE)-1,\r
+
+      \  9\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  1,\r
+
+      \  'ARICA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  2,\r
+
+      \  'IQUIQUE'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  3,\r
+
+      \  'CALAMA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  4,\r
+
+      \  'ANTOFAGASTA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  5,\r
+
+      \  'COPIAPO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  6,\r
+
+      \  'LA SERENA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  7,\r
+
+      \  'VALPARAISO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  8,\r
+
+      \  'SANTIAGO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  9,\r
+
+      \  'RANCAGUA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  10,\r
+
+      \  'TALCA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  11,\r
+
+      \  'CONCEPCION'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  12,\r
+
+      \  'TEMUCO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  13,\r
+
+      \  'VALDIVIA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  14,\r
+
+      \  'OSORNO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  15,\r
+
+      \  'PTO. MONTT'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  16,\r
+
+      \  'COYHAIQUE'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO ciudad VALUES (\r
+
+      \  17,\r
+
+      \  'PTA. ARENAS'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  1,\r
+
+      \  'VITACURA',\r
+
+      \  8\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  2,\r
+
+      \  'NUNOA',\r
+
+      \  8\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  3,\r
+
+      \  'PENALOLEN',\r
+
+      \  8\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  4,\r
+
+      \  'SANTIAGO',\r
+
+      \  8\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  5,\r
+
+      \  'VALDIVIA',\r
+
+      \  13\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  6,\r
+
+      \  'EL LOA',\r
+
+      \  3\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  7,\r
+
+      \  'CHILLAN',\r
+
+      \  11\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  8,\r
+
+      \  'PROVIDENCIA',\r
+
+      \  8\r
+
+      );\r
+
+      \r
+
+      INSERT INTO comuna VALUES (\r
+
+      \  9,\r
+
+      \  'PTO.SAAVEDRA',\r
+
+      \  14\r
+
+      );\r
+
+      \r
+
+      INSERT INTO forma_pago VALUES (\r
+
+      \  1,\r
+
+      \  'EFECTIVO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO forma_pago VALUES (\r
+
+      \  2,\r
+
+      \  'TARJETA DEBITO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO forma_pago VALUES (\r
+
+      \  3,\r
+
+      \  'TARJETA CREDITO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO forma_pago VALUES (\r
+
+      \  4,\r
+
+      \  'CHEQUE'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO banco VALUES (\r
+
+      \  1,\r
+
+      \  'CHILE'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO banco VALUES (\r
+
+      \  2,\r
+
+      \  'SANTANDER'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO banco VALUES (\r
+
+      \  3,\r
+
+      \  'BCI'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO banco VALUES (\r
+
+      \  4,\r
+
+      \  'CORP BANCA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO banco VALUES (\r
+
+      \  5,\r
+
+      \  'BBVA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO banco VALUES (\r
+
+      \  6,\r
+
+      \  'SCOTIBANK'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO banco VALUES (\r
+
+      \  7,\r
+
+      \  'SECURITY'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO unidad_medida VALUES (\r
+
+      \  'UN',\r
+
+      \  'UNITARIO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO unidad_medida VALUES (\r
+
+      \  'LQ',\r
+
+      \  'LIQUIDO'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  1,\r
+
+      \  'CHILE'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  2,\r
+
+      \  'EEUU'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  3,\r
+
+      \  'INGLATERRA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  4,\r
+
+      \  'ALEMANIA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  5,\r
+
+      \  'FRANCIA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  6,\r
+
+      \  'CANADA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  7,\r
+
+      \  'ARGENTINA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO pais VALUES (\r
+
+      \  8,\r
+
+      \  'BRASIL'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '6245678-1',\r
+
+      \  'JUAN LOPEZ',\r
+
+      \  'ALAMEDA 6152',\r
+
+      \  8,\r
+
+      \  96644123,\r
+
+      \  'A',\r
+
+      \  'JLOPEZ@GMAIL.COM',\r
+
+      \  1000000,\r
+
+      \  696550\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '7812354-2',\r
+
+      \  'MARIA SANTANDER',\r
+
+      \  'APOQUINDO 9093',\r
+
+      \  8,\r
+
+      \  961682456,\r
+
+      \  'A',\r
+
+      \  'MSANTANDER@HOTMAIL.COM',\r
+
+      \  1000000,\r
+
+      \  819120\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '9912478-3',\r
+
+      \  'SIGIFRIDO SILVA',\r
+
+      \  'BILBAO 6200',\r
+
+      \  8,\r
+
+      \  55877315,\r
+
+      \  'B',\r
+
+      \  'SSILVA@GMAIL.COM',\r
+
+      \  1500000,\r
+
+      \  0\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '14456789-4',\r
+
+      \  'OSCAR LARA',\r
+
+      \  'ALAMEDA 960',\r
+
+      \  NULL,\r
+
+      \  79888222,\r
+
+      \  'A',\r
+
+      \  'OLARA@GMAIL.COM',\r
+
+      \  2500000,\r
+
+      \  2000000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '11245678-5',\r
+
+      \  'MARCO ITURRA',\r
+
+      \  'ALAMEDA 1056',\r
+
+      \  8,\r
+
+      \  94577804,\r
+
+      \  'A',\r
+
+      \  NULL,\r
+
+      \  3000000,\r
+
+      \  2332410\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '6467708-6',\r
+
+      \  'MARIBEL SOTO',\r
+
+      \  'VICUNA MACKENNA 4555',\r
+
+      \  4,\r
+
+      \  95514545,\r
+
+      \  'A',\r
+
+      \  'MSOTO@GMAIL.COM',\r
+
+      \  1800000,\r
+
+      \  1200000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '10125945-7',\r
+
+      \  'SABINA VERGARA',\r
+
+      \  'AV. LA FLORIDA 15554 ',\r
+
+      \  4,\r
+
+      \  88656285,\r
+
+      \  'A',\r
+
+      \  NULL,\r
+
+      \  500000,\r
+
+      \  150000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '8125781-8',\r
+
+      \  'PATRICIA FUENTES',\r
+
+      \  'IRARRAZABAL 5452',\r
+
+      \  2,\r
+
+      \  NULL,\r
+
+      \  'A',\r
+
+      \  'PFUENTES@HOTMAIL.COM',\r
+
+      \  450000,\r
+
+      \  50000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '13746912-9',\r
+
+      \  'ABRAHAM IGLESIAS',\r
+
+      \  'ALAMEDA 454',\r
+
+      \  4,\r
+
+      \  91452303,\r
+
+      \  'A',\r
+
+      \  'AIGLESIAS@YAHOO.COM',\r
+
+      \  100000,\r
+
+      \  90000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '5446780-0',\r
+
+      \  'CARLOS MENDOZA',\r
+
+      \  'PANAMERICANA 152',\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'A',\r
+
+      \  NULL,\r
+
+      \  800000,\r
+
+      \  550000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '10812874-0',\r
+
+      \  'LIDIA FUENZALIDA',\r
+
+      \  'PROVIDENCIA 4587 ',\r
+
+      \  NULL,\r
+
+      \  78544452,\r
+
+      \  'A',\r
+
+      \  'LFUENZALIDA@GMAIL.COM',\r
+
+      \  1900000,\r
+
+      \  790000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '15123587-1',\r
+
+      \  'BRAULIO GUTIERREZ',\r
+
+      \  'PROVIDENCIA 5400',\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'B',\r
+
+      \  'BGUTIERREZ@HOTMAIL.COM',\r
+
+      \  2500000,\r
+
+      \  0\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '12444650-7',\r
+
+      \  'RUBEN PANTOJA',\r
+
+      \  'AV. GRECIA 152',\r
+
+      \  4,\r
+
+      \  NULL,\r
+
+      \  'B',\r
+
+      \  'RPANTOJA@YAHOO.COM',\r
+
+      \  100000,\r
+
+      \  0\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '13685017-1',\r
+
+      \  'JOHNNY YANEZ',\r
+
+      \  'PROVIDENCIA 2900',\r
+
+      \  NULL,\r
+
+      \  78598619,\r
+
+      \  'A',\r
+
+      \  'JYANEZ@GMAIL.COM',\r
+
+      \  1200000,\r
+
+      \  200000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '10675908-1',\r
+
+      \  'JAIME SALAMANCA',\r
+
+      \  'FREIRE 2900',\r
+
+      \  NULL,\r
+
+      \  78598555,\r
+
+      \  'A',\r
+
+      \  'JSALAMANCA@GMAIL.COM',\r
+
+      \  1000000,\r
+
+      \  1000000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO cliente VALUES (\r
+
+      \  '11755017-K',\r
+
+      \  'ANDREA LARA',\r
+
+      \  'PROVIDENCIA 12763',\r
+
+      \  NULL,\r
+
+      \  85448619,\r
+
+      \  'A',\r
+
+      \  'ALARA@GMAIL.COM',\r
+
+      \  1200000,\r
+
+      \  1200000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO vendedor VALUES (\r
+
+      \  '12456778-1',\r
+
+      \  1,\r
+
+      \  'LEOPOLDO ROJAS',\r
+
+      \  'ALAMEDA 6152',\r
+
+      \  1,\r
+
+      \  44644123,\r
+
+      \  'LROJAS@GMAIL.COM',\r
+
+      \  240000,\r
+
+      \  0.1,\r
+
+      \  TO_DATE('01-08-' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-24)),\r
+
+      \  20\r
+
+      );\r
+
+      \r
+
+      INSERT INTO vendedor VALUES (\r
+
+      \  '10712354-2',\r
+
+      \  2,\r
+
+      \  'MARIO SOTO ',\r
+
+      \  'APOQUINDO 9093',\r
+
+      \  2,\r
+
+      \  651682456,\r
+
+      \  'MSOTO@HOTMAIL.COM',\r
+
+      \  265000,\r
+
+      \  0.2,\r
+
+      \  TO_DATE('18-07-' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-20)),\r
+
+      \  30\r
+
+      );\r
+
+      \r
+
+      INSERT INTO vendedor VALUES (\r
+
+      \  '11124678-3',\r
+
+      \  3,\r
+
+      \  'SALVADOR ALVARADO',\r
+
+      \  'BILBAO 6200',\r
+
+      \  3,\r
+
+      \  65877315,\r
+
+      \  'SALVARADO@GMAIL.COM',\r
+
+      \  250000,\r
+
+      \  0.3,\r
+
+      \  TO_DATE('22-03-' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-17)),\r
+
+      \  40\r
+
+      );\r
+
+      \r
+
+      INSERT INTO vendedor VALUES (\r
+
+      \  '10456789-4',\r
+
+      \  4,\r
+
+      \  'LUIS MUNOZ',\r
+
+      \  'ALAMEDA 960',\r
+
+      \  4,\r
+
+      \  96888222,\r
+
+      \  'LMUNOZ@GMAIL.COM',\r
+
+      \  270000,\r
+
+      \  0.4,\r
+
+      \  TO_DATE('07-09-' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-14)),\r
+
+      \  50\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  1,\r
+
+      \  'ZAPATO HOMBRE MODELO ALL BLACK-0-11',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  25000,\r
+
+      \  4000,\r
+
+      \  7.42,\r
+
+      \  100,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  2,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  2,\r
+
+      \  'ZAPATO HOMBRE MODELO LAGO 6-05',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  28000,\r
+
+      \  8890,\r
+
+      \  8.87,\r
+
+      \  90,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  2,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  3,\r
+
+      \  'ZAPATO HOMBRE MODELO PADUA 6-43',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  55000,\r
+
+      \  7990,\r
+
+      \  7.09,\r
+
+      \  54,\r
+
+      \  5,\r
+
+      \  'I',\r
+
+      \  2,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  4,\r
+
+      \  'ZAPATO HOMBRE MODELO DOZZA 0-03',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  35000,\r
+
+      \  6770.5,\r
+
+      \  07,\r
+
+      \  40,\r
+
+      \  4,\r
+
+      \  'I',\r
+
+      \  2,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  5,\r
+
+      \  'ZAPATO HOMBRE MODELO VALIER 3-18',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  49000,\r
+
+      \  3950,\r
+
+      \  4.03,\r
+
+      \  40,\r
+
+      \  4,\r
+
+      \  'I',\r
+
+      \  2,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  6,\r
+
+      \  'ZAPATO HOMBRE MODELO MURCIA 0-003',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  27850,\r
+
+      \  5679,\r
+
+      \  7.98,\r
+
+      \  60,\r
+
+      \  6,\r
+
+      \  'I',\r
+
+      \  4,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  7,\r
+
+      \  'ZAPATO HOMBRE MODELO SIENA 0-01',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  41990,\r
+
+      \  9500,\r
+
+      \  9.77,\r
+
+      \  87,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  4,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  8,\r
+
+      \  'ZAPATO HOMBRE MODELO TAGO 0-87',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  42500,\r
+
+      \  10890,\r
+
+      \  NULL,\r
+
+      \  60,\r
+
+      \  6,\r
+
+      \  'I',\r
+
+      \  8,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  9,\r
+
+      \  'ZAPATO HOMBRE MODELO INDIE 0-16',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  38990,\r
+
+      \  15000,\r
+
+      \  17.85,\r
+
+      \  18,\r
+
+      \  5,\r
+
+      \  'I',\r
+
+      \  8,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  10,\r
+
+      \  'ZAPATO HOMBRE MODELO NAPOLES 0-17',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  27500,\r
+
+      \  1500,\r
+
+      \  2.01,\r
+
+      \  100,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  8,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  11,\r
+
+      \  'RENOVADOR LIQUIDO NEUTRO ALTO BRILLO',\r
+
+      \  'LQ',\r
+
+      \  'A',\r
+
+      \  2850,\r
+
+      \  1200,\r
+
+      \  1.6,\r
+
+      \  150,\r
+
+      \  15,\r
+
+      \  'I',\r
+
+      \  7,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  12,\r
+
+      \  'ZAPATO MUJER MODELO BOSSA 0-18',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  35000,\r
+
+      \  11000,\r
+
+      \  15.64,\r
+
+      \  70,\r
+
+      \  7,\r
+
+      \  'I',\r
+
+      \  7,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  13,\r
+
+      \  'ZAPATO MUJER MODELO BRISTOL 1-19',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  29000,\r
+
+      \  6400,\r
+
+      \  NULL,\r
+
+      \  69,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  2,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  14,\r
+
+      \  'ZAPATO MUJER MODELO RAMBLAS 2-20',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  37980,\r
+
+      \  13980,\r
+
+      \  15.85,\r
+
+      \  35,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  2,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  15,\r
+
+      \  'ZAPATO MUJER MODELO MONTREAL 3-201',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  42990,\r
+
+      \  9000,\r
+
+      \  8.77,\r
+
+      \  20,\r
+
+      \  2,\r
+
+      \  'I',\r
+
+      \  4,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  16,\r
+
+      \  'ZAPATO MUJER MODELO MONTECARLO 4-10',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  56990,\r
+
+      \  5000,\r
+
+      \  5.50,\r
+
+      \  54,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  4,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  17,\r
+
+      \  'ZAPATO MUJER MODELO LOMBARDO 11-5',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  35990,\r
+
+      \  3800,\r
+
+      \  NULL,\r
+
+      \  34,\r
+
+      \  7,\r
+
+      \  'I',\r
+
+      \  4,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  18,\r
+
+      \  'ZAPATO MUJER MODELO SYDNEY 12-6',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  32990,\r
+
+      \  7800,\r
+
+      \  6.80,\r
+
+      \  25,\r
+
+      \  10,\r
+
+      \  'I',\r
+
+      \  4,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  19,\r
+
+      \  'ZAPATO MUJER MODELO BERLIN 4-56',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  52000,\r
+
+      \  1000,\r
+
+      \  NULL,\r
+
+      \  200,\r
+
+      \  20,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  20,\r
+
+      \  'ZAPATO MUJER MODELO MADRID II',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  42500,\r
+
+      \  1200,\r
+
+      \  NULL,\r
+
+      \  90,\r
+
+      \  9,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  21,\r
+
+      \  'ZAPATO MUJER MODELO PIAMONTE D-02',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  34500,\r
+
+      \  480,\r
+
+      \  NULL,\r
+
+      \  100,\r
+
+      \  10,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  22,\r
+
+      \  'ZAPATO MUJER MODELO SERENA 1-019',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  31900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  23,\r
+
+      \  'ZAPATO MUJER MODELO TWISTER D-100',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  35000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  24,\r
+
+      \  'ZAPATO MUJER MODELO OSLO 308',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  37000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  25,\r
+
+      \  'ZAPATO MUJER MODELO CAIRO 0-11',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  43990,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  26,\r
+
+      \  'ZAPATO MUJER MODELO SEVILLA 1-06',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  59900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  27,\r
+
+      \  'CREMA PROTECTORA INCOLORO',\r
+
+      \  'UN',\r
+
+      \  'A',\r
+
+      \  4000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  28,\r
+
+      \  'ZAPATO CASUAL HOMBRE BARI 0-10',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  29000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  29,\r
+
+      \  'ZAPATO CASUAL HOMBRE OPORTO 1-108',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  28500,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  30,\r
+
+      \  'BOTIN MUJER PRIMAV 1-17',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  25990,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      INSERT INTO producto VALUES (\r
+
+      \  31,\r
+
+      \  'BOTIN MUJER SUMMER 1-17',\r
+
+      \  'UN',\r
+
+      \  'P',\r
+
+      \  35000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  'N',\r
+
+      \  1,\r
+
+      \  NULL\r
+
+      );\r
+
+      \r
+
+      UPDATE producto\r
+
+      SET\r
+
+      \  codproducto_rel = 11\r
+
+      WHERE\r
+
+      \  codproducto <= 10;\r
+
+      \r
+
+      UPDATE producto\r
+
+      SET\r
+
+      \  codproducto_rel = 27\r
+
+      WHERE\r
+
+      \  ( codproducto >= 12\r
+
+      \    AND codproducto <= 26 );\r
+
+      \r
+
+      COMMIT;\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11520,\r
+
+      \  '5446780-0',\r
+
+      \  '12456778-1',\r
+
+      \  TO_DATE('02/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  TO_DATE('02/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  100000,\r
+
+      \  19000,\r
+
+      \  119000,\r
+
+      \  1,\r
+
+      \  4,\r
+
+      \  '178904',\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11521,\r
+
+      \  '7812354-2',\r
+
+      \  '10712354-2',\r
+
+      \  TO_DATE('02/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  NULL,\r
+
+      \  149000,\r
+
+      \  28310,\r
+
+      \  177310,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11522,\r
+
+      \  '8125781-8',\r
+
+      \  '12456778-1',\r
+
+      \  TO_DATE('03/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  209400,\r
+
+      \  39786,\r
+
+      \  249186,\r
+
+      \  2,\r
+
+      \  3,\r
+
+      \  NULL,\r
+
+      \  'PA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11523,\r
+
+      \  '5446780-0',\r
+
+      \  '11124678-3',\r
+
+      \  TO_DATE('04/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  37500,\r
+
+      \  7125,\r
+
+      \  44625,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11524,\r
+
+      \  '12444650-7',\r
+
+      \  '11124678-3',\r
+
+      \  TO_DATE('15/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  58455,\r
+
+      \  11606,\r
+
+      \  69561,\r
+
+      \  2,\r
+
+      \  4,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11525,\r
+
+      \  '8125781-8',\r
+
+      \  '12456778-1',\r
+
+      \  TO_DATE('16/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  '16/03/2017',\r
+
+      \  30000,\r
+
+      \  5700,\r
+
+      \  35700,\r
+
+      \  2,\r
+
+      \  4,\r
+
+      \  '8904865',\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11526,\r
+
+      \  '13685017-1',\r
+
+      \  '10456789-4',\r
+
+      \  TO_DATE('17/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  29700,\r
+
+      \  5643,\r
+
+      \  35343,\r
+
+      \  2,\r
+
+      \  3,\r
+
+      \  NULL,\r
+
+      \  'PA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11527,\r
+
+      \  '8125781-8',\r
+
+      \  '10712354-2',\r
+
+      \  TO_DATE('07/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  29700,\r
+
+      \  5643,\r
+
+      \  35343,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11528,\r
+
+      \  '5446780-0',\r
+
+      \  '10712354-2',\r
+
+      \  TO_DATE('07/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  29700,\r
+
+      \  5643,\r
+
+      \  35343,\r
+
+      \  2,\r
+
+      \  4,\r
+
+      \  'CF-123647',\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11529,\r
+
+      \  '8125781-8',\r
+
+      \  '10456789-4',\r
+
+      \  TO_DATE('08/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  21900,\r
+
+      \  4161,\r
+
+      \  26061,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO factura VALUES (\r
+
+      \  11530,\r
+
+      \  '12444650-7',\r
+
+      \  '10456789-4',\r
+
+      \  TO_DATE('08/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  NULL,\r
+
+      \  27000,\r
+
+      \  5130,\r
+
+      \  32130,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11520,\r
+
+      \  1,\r
+
+      \  25000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  4,\r
+
+      \  100000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11521,\r
+
+      \  15,\r
+
+      \  12900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  129000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11521,\r
+
+      \  19,\r
+
+      \  2000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  20000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11522,\r
+
+      \  15,\r
+
+      \  12900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  129000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11522,\r
+
+      \  16,\r
+
+      \  6990,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  69900\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11522,\r
+
+      \  21,\r
+
+      \  700,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  15,\r
+
+      \  10500\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11523,\r
+
+      \  2,\r
+
+      \  12500,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  3,\r
+
+      \  37500\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11524,\r
+
+      \  3,\r
+
+      \  12990,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  50,\r
+
+      \  6,\r
+
+      \  58455\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11525,\r
+
+      \  15,\r
+
+      \  10000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  50,\r
+
+      \  4,\r
+
+      \  30000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11526,\r
+
+      \  5,\r
+
+      \  4950,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  6,\r
+
+      \  29700\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11527,\r
+
+      \  5,\r
+
+      \  4950,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  6,\r
+
+      \  29700\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11528,\r
+
+      \  5,\r
+
+      \  4950,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  6,\r
+
+      \  29700\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11529,\r
+
+      \  22,\r
+
+      \  21900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  1,\r
+
+      \  21900\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_factura VALUES (\r
+
+      \  11530,\r
+
+      \  24,\r
+
+      \  27000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  1,\r
+
+      \  27000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  120,\r
+
+      \  '6245678-1',\r
+
+      \  '12456778-1',\r
+
+      \  TO_DATE('22/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  119000,\r
+
+      \  1,\r
+
+      \  4,\r
+
+      \  'DS4344',\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  121,\r
+
+      \  '9912478-3',\r
+
+      \  '10712354-2',\r
+
+      \  TO_DATE('22/01/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-2)),\r
+
+      \  177310,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  122,\r
+
+      \  '14456789-4',\r
+
+      \  '12456778-1',\r
+
+      \  TO_DATE('23/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  249186,\r
+
+      \  2,\r
+
+      \  3,\r
+
+      \  NULL,\r
+
+      \  'PA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  123,\r
+
+      \  '11245678-5',\r
+
+      \  '11124678-3',\r
+
+      \  TO_DATE('24/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  44625,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  124,\r
+
+      \  '6467708-6',\r
+
+      \  '11124678-3',\r
+
+      \  TO_DATE('25/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  69561,\r
+
+      \  2,\r
+
+      \  4,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  125,\r
+
+      \  '10125945-7',\r
+
+      \  '10456789-4',\r
+
+      \  TO_DATE('26/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  35700,\r
+
+      \  2,\r
+
+      \  4,\r
+
+      \  '4865',\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  126,\r
+
+      \  '13746912-9',\r
+
+      \  '12456778-1',\r
+
+      \  TO_DATE('27/02/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  35343,\r
+
+      \  2,\r
+
+      \  3,\r
+
+      \  NULL,\r
+
+      \  'PA'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  127,\r
+
+      \  '10812874-0',\r
+
+      \  '10712354-2',\r
+
+      \  TO_DATE('17/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  35343,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  128,\r
+
+      \  '15123587-1',\r
+
+      \  '10456789-4',\r
+
+      \  TO_DATE('17/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  35343,\r
+
+      \  2,\r
+
+      \  4,\r
+
+      \  'S/N 36147',\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  129,\r
+
+      \  NULL,\r
+
+      \  '12456778-1',\r
+
+      \  TO_DATE('18/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  26061,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  130,\r
+
+      \  NULL,\r
+
+      \  '10456789-4',\r
+
+      \  TO_DATE('18/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  32130,\r
+
+      \  NULL,\r
+
+      \  1,\r
+
+      \  NULL,\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO boleta VALUES (\r
+
+      \  131,\r
+
+      \  '6245678-1',\r
+
+      \  '11124678-3',\r
+
+      \  TO_DATE('19/03/' || TO_CHAR(EXTRACT(YEAR FROM SYSDATE)-1)),\r
+
+      \  130900,\r
+
+      \  1,\r
+
+      \  4,\r
+
+      \  'DS4344',\r
+
+      \  'EM'\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  120,\r
+
+      \  1,\r
+
+      \  25000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  4,\r
+
+      \  100000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  121,\r
+
+      \  15,\r
+
+      \  12900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  129000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  121,\r
+
+      \  19,\r
+
+      \  2000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  20000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  122,\r
+
+      \  15,\r
+
+      \  12900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  129000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  122,\r
+
+      \  16,\r
+
+      \  6990,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  10,\r
+
+      \  69900\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  122,\r
+
+      \  21,\r
+
+      \  700,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  15,\r
+
+      \  10500\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  123,\r
+
+      \  2,\r
+
+      \  12500,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  3,\r
+
+      \  37500\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  124,\r
+
+      \  3,\r
+
+      \  12990,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  50,\r
+
+      \  6,\r
+
+      \  58455\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  125,\r
+
+      \  15,\r
+
+      \  10000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  50,\r
+
+      \  4,\r
+
+      \  30000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  126,\r
+
+      \  5,\r
+
+      \  4950,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  6,\r
+
+      \  29700\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  127,\r
+
+      \  5,\r
+
+      \  4950,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  6,\r
+
+      \  29700\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  128,\r
+
+      \  5,\r
+
+      \  4950,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  6,\r
+
+      \  29700\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  129,\r
+
+      \  22,\r
+
+      \  21900,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  1,\r
+
+      \  21900\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  130,\r
+
+      \  24,\r
+
+      \  27000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  1,\r
+
+      \  27000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  131,\r
+
+      \  1,\r
+
+      \  25000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  4,\r
+
+      \  100000\r
+
+      );\r
+
+      \r
+
+      INSERT INTO detalle_boleta VALUES (\r
+
+      \  131,\r
+
+      \  27,\r
+
+      \  10000,\r
+
+      \  NULL,\r
+
+      \  NULL,\r
+
+      \  0,\r
+
+      \  1,\r
+
+      \  10000\r
+
+      );\r
+
+      \r
+
+      COMMIT;\r\n"
+    languageId: oracle-sql
+  - kind: 1
+    value: "CASO 1: Análisis de Facturas\r
+
+      -- Descripción: Reporte de facturas emitidas el año anterior\r
+
+      -- con clasificación de montos y formas de pago"
+    languageId: markdown
+  - kind: 2
+    value: "SELECT \r
+
+      \    numfactura AS \"N° Factura\",\r
+
+      \    TO_CHAR(fecha, 'DD \"de\" MONTH YYYY', 'NLS_DATE_LANGUAGE=SPANISH')
+      AS \"Fecha Emison\",\r
+
+      \    LPAD(rutcliente, 10, '0') AS \"RUT Cliente\",\r
+
+      \    TO_CHAR(neto, '$999,999') AS \"Monto Neto\",\r
+
+      \    TO_CHAR(iva, '$999,999') AS \"Monto Iva\",\r
+
+      \    TO_CHAR(total, '$999,999') AS \"Total factura\",\r
+
+      \    CASE \r
+
+      \        WHEN total BETWEEN 0 AND 50000 THEN 'Bajo'\r
+
+      \        WHEN total BETWEEN 50001 AND 100000 THEN 'Medio'\r
+
+      \        WHEN total > 100000 THEN 'Alto'\r
+
+      \    END AS \"Categoría Monto\",\r
+
+      \    CASE codpago\r
+
+      \        WHEN 1 THEN 'EFECTIVO'\r
+
+      \        WHEN 2 THEN 'TARJETA DEBITO'\r
+
+      \        WHEN 3 THEN 'TARJETA CREDITO'\r
+
+      \        ELSE 'CHEQUE'\r
+
+      \    END AS \"Forma de Pago\"\r
+
+      FROM factura\r
+
+      WHERE EXTRACT(YEAR FROM fecha) = EXTRACT(YEAR FROM SYSDATE) - 1\r
+
+      ORDER BY fecha DESC, neto DESC;"
+    languageId: oracle-sql
+  - kind: 1
+    value: "CASO 2: Clasificación de Clientes\r
+
+      -- Descripción: Reporte de clientes activos con categorización\r
+
+      -- de crédito y manejo de valores nulos"
+    languageId: markdown
+  - kind: 2
+    value: "SELECT \r
+
+      \    LPAD(rutcliente, 12, '*') AS \"RUT Cliente\",\r
+
+      \    INITCAP(nombre) AS \"Cliente\",\r
+
+      \    NVL(TO_CHAR(telefono), 'Sin teléfono') AS \"TELÉFONO\",\r
+
+      \    NVL(TO_CHAR(codcomuna), 'Sin comuna') AS \"COMUNA\",\r
+
+      \    CASE \r
+
+      \        WHEN estado = 'A' THEN 'A'\r
+
+      \        WHEN estado = 'B' THEN 'B'\r
+
+      \    END AS \"ESTADO\",\r
+
+      \    CASE\r
+
+      \        WHEN (saldo / credito) * 100 < 50 THEN \r
+
+      \            'Bueno ( ' || TO_CHAR(credito - saldo, '$9,999,999') || ')'\r
+
+      \        WHEN (saldo / credito) * 100 BETWEEN 50 AND 80 THEN \r
+
+      \            'Regular ( ' || TO_CHAR(saldo, '$9,999,999') || ')'\r
+
+      \        WHEN (saldo / credito) * 100 > 80 THEN 'Crítico'\r
+
+      \    END AS \"Estado Crédito\",\r
+
+      \    CASE \r
+
+      \        WHEN mail IS NULL THEN 'Correo no registrado'\r
+
+      \        ELSE SUBSTR(mail, INSTR(mail, '@') + 1)\r
+
+      \    END AS \"Dominio Correo\"\r
+
+      FROM cliente\r
+
+      WHERE estado = 'A' \r
+
+      \  AND credito > 0\r
+
+      ORDER BY nombre ASC;"
+    languageId: oracle-sql
+  - kind: 1
+    value: "CASO 3: Stock de Productos\r
+
+      -- Descripción: Reporte de productos con alertas de stock,\r
+
+      -- conversión de dólares y cálculo de descuentos"
+    languageId: markdown
+  - kind: 2
+    value: "-- Variables de sustitución\r
+
+      DEFINE TIPOCAMBIO_DOLAR = 950\r
+
+      DEFINE UMBRAL_BAJO = 40\r
+
+      DEFINE UMBRAL_ALTO = 60\r
+
+      \r
+
+      SELECT \r
+
+      \    codproducto AS \"ID Producto\",\r
+
+      \    descripcion AS \"Descripción de Producto\",\r
+
+      \    CASE \r
+
+      \        WHEN valorcompradolar IS NULL THEN 'Sin registro'\r
+
+      \        ELSE TO_CHAR(valorcompradolar, '999.99') || ' USD'\r
+
+      \    END AS \"Compra en USD\",\r
+
+      \    CASE \r
+
+      \        WHEN valorcompradolar IS NULL THEN 'Sin registro'\r
+
+      \        ELSE TO_CHAR(ROUND(valorcompradolar * &TIPOCAMBIO_DOLAR),
+      '$99,999') || ' PESOS'\r
+
+      \    END AS \"USD convertido\",\r
+
+      \    NVL(totalstock, 0) AS \"Stock\",\r
+
+      \    CASE\r
+
+      \        WHEN totalstock IS NULL THEN 'Sin datos'\r
+
+      \        WHEN totalstock < &UMBRAL_BAJO THEN '¡ALERTA stock muy bajo!'\r
+
+      \        WHEN totalstock BETWEEN &UMBRAL_BAJO AND &UMBRAL_ALTO THEN
+      '¡Reabastecer pronto!'\r
+
+      \        WHEN totalstock > &UMBRAL_ALTO THEN 'OK'\r
+
+      \    END AS \"Alerta Stock\",\r
+
+      \    CASE\r
+
+      \        WHEN totalstock > 80 THEN TO_CHAR(vunitario - ROUND(vunitario *
+      0.10), '$99,999')\r
+
+      \        ELSE TO_CHAR(0, '$99,999')\r
+
+      \    END AS \"Precio Oferta\",\r
+
+      \    TO_CHAR(vunitario, '$99,999') AS \"Precio Normal\"\r
+
+      FROM producto\r
+
+      WHERE UPPER(descripcion) LIKE '%ZAPATO%'\r
+
+      \  AND UPPER(procedencia) = 'I'\r
+
+      ORDER BY codproducto DESC;\r
+
+      \r
+
+      -- Limpiar variables de sustitución\r
+
+      UNDEFINE TIPOCAMBIO_DOLAR\r
+
+      UNDEFINE UMBRAL_BAJO\r
+
+      UNDEFINE UMBRAL_ALTO"
+    languageId: oracle-sql
